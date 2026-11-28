@@ -316,7 +316,7 @@ public class MainPageViewModel
             else
             {
                 day.MainColor = DayColors.Tuhr;
-                day.MainTextColor = DayColors.Text;
+                day.MainTextColor = DayColors.TuhrText;
             }
         }
     }

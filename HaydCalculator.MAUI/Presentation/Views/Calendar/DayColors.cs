@@ -14,7 +14,9 @@ public static class DayColors
     public static Color Hayd => Color.FromArgb("#D32F2F");
     public static Color HaydNaqa => Pick("#EF9A9A", "#8E4A4A");
     public static Color Istihada => Pick("#212121", "#6E6E6E");
-    public static Color Tuhr => Pick("#C8E6C9", "#2E5E33");
+    // light grey in the dark theme: the former dark green was hard to tell from the hayd red
+    public static Color Tuhr => Pick("#C8E6C9", "#C4C4C4");
+    public static Color TuhrText => Colors.Black;
     public static Color NotEvaluated => Pick("#E0E0E0", "#3A3A3A");
     public static Color NoData => Pick("#FFFFFF", "#1E1E1E");
 
