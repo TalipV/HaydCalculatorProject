@@ -35,11 +35,7 @@ public static class MauiProgram
         builder.Services.AddTransient<MainPage>();
         builder.Services.AddTransient<MainPageViewModel>();
 
-        MauiApp mauiApp = builder.Build();
-
-        MethodTimeLogger.Logger = mauiApp.Services.GetRequiredService<ILogger<App>>();
-
-        return mauiApp;
+        return builder.Build();
     }
 
     private class LoggingLayout : MetroLog.Layouts.Layout

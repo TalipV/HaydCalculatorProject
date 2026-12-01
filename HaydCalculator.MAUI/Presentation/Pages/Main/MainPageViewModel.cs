@@ -1,22 +1,20 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows.Input;
 using HaydCalculator.Core.Calculator.Models;
 using HaydCalculator.Core.Calculator.Services;
 using HaydCalculator.Core.Misc;
 using HaydCalculator.Presentation.Views.Calendar;
-using MethodTimer;
 using Microsoft.Extensions.Logging;
 using NodaTime;
 using NodaTime.Extensions;
-using PropertyChanged;
 using XCalendar.Core.Enums;
 using XCalendar.Core.Models;
 
 namespace HaydCalculator.Presentation.Pages.Main;
 
-[AddINotifyPropertyChangedInterface]
-public class MainPageViewModel
+public class MainPageViewModel : ObservableObject
 {
     private static readonly LocalDate s_startDate = new(2023, 1, 1);
 
@@ -48,28 +46,50 @@ public class MainPageViewModel
         }
     }
 
-    public Calendar<CustomDay> Calendar { get; set; }
-    public string CalendarTitleText { get; set; }
+    public Calendar<CustomDay> Calendar { get; }
+    public string CalendarTitleText { get; }
 
-    public List<FlowAppearanceOption> FlowAppearances { get; set; } = [];
-    public FlowAppearanceOption? SelectedFlowAppearance { get; set; }
-    public ObservableCollection<FlowDataEntity> InputData { get; set; } = [];
-    public ObservableCollection<InputEntryItem> InputEntries { get; set; } = [];
-    public bool HasInput { get; set; }
+    public List<FlowAppearanceOption> FlowAppearances { get; }
+    public FlowAppearanceOption? SelectedFlowAppearance { get; set => SetProperty(ref field, value); }
+    public ObservableCollection<FlowDataEntity> InputData { get; } = [];
+    public ObservableCollection<InputEntryItem> InputEntries { get; } = [];
+    public bool HasInput { get; set => SetProperty(ref field, value); }
 
-    public string DayCountEntryText { get; set; } = "";
+    public string DayCountEntryText { get; set => SetProperty(ref field, value); } = "";
 
-    public string FeedbackText { get; set; } = "";
-    public string FeedbackDetailsText { get; set; } = "";
-    public bool IsFeedbackError { get; set; }
+    public string FeedbackText
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(HasFeedback));
+            }
+        }
+    } = "";
+
+    public string FeedbackDetailsText
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(HasFeedbackDetails));
+            }
+        }
+    } = "";
+
+    public bool IsFeedbackError { get; set => SetProperty(ref field, value); }
     public bool HasFeedback => FeedbackText.Length > 0;
     public bool HasFeedbackDetails => FeedbackDetailsText.Length > 0;
 
-    public bool HasResult { get; set; }
-    public string HaydDaysText { get; set; } = "";
-    public string IstihadaDaysText { get; set; } = "";
-    public string MakeUpDaysText { get; set; } = "";
-    public string HaydPeriodsText { get; set; } = "";
+    public bool HasResult { get; set => SetProperty(ref field, value); }
+    public string HaydDaysText { get; set => SetProperty(ref field, value); } = "";
+    public string IstihadaDaysText { get; set => SetProperty(ref field, value); } = "";
+    public string MakeUpDaysText { get; set => SetProperty(ref field, value); } = "";
+    public string HaydPeriodsText { get; set => SetProperty(ref field, value); } = "";
 
     public ICommand AddDataCommand { get; }
     public ICommand UndoLastCommand { get; }
@@ -202,9 +222,10 @@ public class MainPageViewModel
         };
     }
 
-    [Time]
     private void RunCalculation(bool addCurrentInput)
     {
+        long startTimestamp = Stopwatch.GetTimestamp();
+
         try
         {
             ClearFeedback();
@@ -235,6 +256,10 @@ public class MainPageViewModel
         finally
         {
             ApplyDataToViews();
+            _logger.LogInformation(
+                "{MethodName} took {Milliseconds:N0} ms",
+                nameof(RunCalculation),
+                Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds);
         }
     }
 

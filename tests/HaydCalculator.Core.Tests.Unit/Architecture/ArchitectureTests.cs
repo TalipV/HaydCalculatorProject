@@ -21,7 +21,6 @@ public class ArchitectureTests
         "UraniumUI",
         "XCalendar",
         "MetroLog",
-        "PropertyChanged",
     ];
 
     [Fact]

@@ -1,10 +1,8 @@
-using PropertyChanged;
 using XCalendar.Core.Models;
 using XCalendar.Maui.Views;
 
 namespace HaydCalculator.Presentation.Views.Calendar;
 
-[AddINotifyPropertyChangedInterface]
 public partial class CustomDay : CalendarDay
 {
     public CustomDay()
@@ -19,7 +17,13 @@ public partial class CustomDay : CalendarDay
         get;
         set
         {
+            if (Equals(field, value))
+            {
+                return;
+            }
+
             field = value;
+            OnPropertyChanged(nameof(MainColor));
             MainStyle = CreateStyle(value, MainTextColor);
         }
     } = Colors.White;
@@ -29,12 +33,26 @@ public partial class CustomDay : CalendarDay
         get;
         set
         {
+            if (Equals(field, value))
+            {
+                return;
+            }
+
             field = value;
+            OnPropertyChanged(nameof(MainTextColor));
             MainStyle = CreateStyle(MainColor, value);
         }
     } = Colors.Black;
 
-    public Style MainStyle { get; set; }
+    public Style MainStyle
+    {
+        get;
+        set
+        {
+            field = value;
+            OnPropertyChanged(nameof(MainStyle));
+        }
+    }
 
     private static Style CreateStyle(Color backgroundColor, Color textColor)
     {

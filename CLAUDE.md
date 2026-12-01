@@ -7,7 +7,9 @@
   `AddCore()`). Pages live in `Presentation/Pages/<Name>/` (`<Name>Page.cs` + `<Name>PageViewModel.cs`),
   reusable views in `Presentation/Views/`. UI is written in C# with
   `CommunityToolkit.Maui.Markup`, no XAML pages. Logging goes through `ILogger` (MetroLog file
-  logger in the cache folder + debug output); `[Time]` (MethodTimer.Fody) logs method durations.
+  logger in the cache folder + debug output). View models derive from `ObservableObject`
+  (`Presentation/ObservableObject.cs`) and raise `PropertyChanged` through `SetProperty`; no
+  IL weaving (Fody) and no source generators.
 - **`tests/HaydCalculator.Core.Tests.Unit`** — xunit + AwesomeAssertions + NSubstitute tests for
   Core. Shared test settings (`IsTestProject`, test SDK, xunit runner) live in
   `tests/Directory.Build.props`. `Architecture/ArchitectureTests.cs` (NetArchTest) fails when
