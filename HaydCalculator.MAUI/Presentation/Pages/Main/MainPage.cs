@@ -1,6 +1,7 @@
 using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Markup;
+using HaydCalculator.Presentation.Pages.Update;
 using HaydCalculator.Presentation.Views.Calendar;
 using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Layouts;
@@ -18,11 +19,13 @@ public class MainPage : ContentPage
     private const int CalendarRows = 7;
 
     private readonly MainPageViewModel _viewModel;
+    private readonly UpdatePrompter _updatePrompter;
     private readonly StatusBarBehavior _statusBarBehavior = new();
 
-    public MainPage(MainPageViewModel viewModel)
+    public MainPage(MainPageViewModel viewModel, UpdatePrompter updatePrompter)
     {
         _viewModel = viewModel;
+        _updatePrompter = updatePrompter;
         BindingContext = viewModel;
         Title = "";
 
@@ -51,6 +54,25 @@ public class MainPage : ContentPage
     private static Color InfoStroke => Color.FromArgb("#FFB300");
     private static Color ErrorBackground => DayColors.Pick("#FFEBEE", "#3B1416");
     private static Color ErrorStroke => DayColors.Pick("#E53935", "#FF6B6B");
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        // OnAppearing does not fire when the app returns from the background; Window.Resumed does
+        if (Window is Window window)
+        {
+            window.Resumed -= OnWindowResumed;
+            window.Resumed += OnWindowResumed;
+        }
+
+        _ = _updatePrompter.RunAsync(this);
+    }
+
+    private void OnWindowResumed(object? sender, EventArgs e)
+    {
+        _ = _updatePrompter.RunAsync(this);
+    }
 
     private void ApplyTheme()
     {

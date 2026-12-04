@@ -3,6 +3,8 @@ using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Markup;
 using HaydCalculator.Core.DependencyInjection;
 using HaydCalculator.Presentation.Pages.Main;
+using HaydCalculator.Presentation.Pages.Update;
+using HaydCalculator.Updates;
 using MetroLog.MicrosoftExtensions;
 using Microsoft.Extensions.Logging;
 using Plugin.Maui.DebugRainbows;
@@ -34,6 +36,11 @@ public static class MauiProgram
         builder.Services.AddCore();
         builder.Services.AddTransient<MainPage>();
         builder.Services.AddTransient<MainPageViewModel>();
+
+        builder.Services.AddSingleton(Preferences.Default);
+        builder.Services.AddSingleton(AppInfo.Current);
+        builder.Services.AddSingleton<UpdateChecker>();
+        builder.Services.AddSingleton<UpdatePrompter>();
 
         return builder.Build();
     }

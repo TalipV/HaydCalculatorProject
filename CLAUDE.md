@@ -9,7 +9,11 @@
   `CommunityToolkit.Maui.Markup`, no XAML pages. Logging goes through `ILogger` (MetroLog file
   logger in the cache folder + debug output). View models derive from `ObservableObject`
   (`Presentation/ObservableObject.cs`) and raise `PropertyChanged` through `SetProperty`; no
-  IL weaving (Fody) and no source generators.
+  IL weaving (Fody) and no MVVM source generators.
+  `Updates/UpdateChecker` asks GitHub for the rolling `latest` release (at most every 5 minutes)
+  and reads the version from the release title; `Presentation/Pages/Update/` shows the blocking
+  update dialog over the main page, with "Skip this version". The check only compares
+  `ApplicationDisplayVersion`, so a build with an unchanged version is never offered as an update.
 - **`tests/HaydCalculator.Core.Tests.Unit`** — xunit + AwesomeAssertions + NSubstitute tests for
   Core. Shared test settings (`IsTestProject`, test SDK, xunit runner) live in
   `tests/Directory.Build.props`. `Architecture/ArchitectureTests.cs` (NetArchTest) fails when
@@ -71,19 +75,27 @@ not finished; remove the `Skip` once it is.
   csproj is only for local builds; leave it.
 - **Raising the version is Claude's job.** Whenever a change to the app lands on `main`, raise
   `ApplicationDisplayVersion` in the same commit, once per push, at the highest level any of the
-  pushed changes needs:
-  - **PATCH** (`0.3.1` → `0.3.2`): bug fixes, text or translation fixes, small UI polish.
+  pushed changes needs.
+- **Every change to code that ends up in the APK raises the version, at least PATCH** (user,
+  2026-12-04). That includes refactorings and changes without any visible effect, such as
+  replacing `""` with `string.Empty` or swapping a package. The in-app update check compares
+  only this version, so a build without a bump never reaches the phones.
+  - **PATCH** (`0.3.1` → `0.3.2`): bug fixes, text or translation fixes, small UI polish,
+    refactorings and every other code change of `HaydCalculator.Core` or `HaydCalculator.MAUI`
+    that needs no higher level.
   - **MINOR** (`0.3.2` → `0.4.0`): new features, noticeable behaviour changes, changed
     calculation results (fiqh rules), and changes that break stored data or settings.
   - **MAJOR**: only when the user asks for it.
-  - **No bump**: changes that do not reach the app (tests, docs, CI, refactoring without a
-    behaviour change).
+  - **No bump**: only changes that do not end up in the APK (test projects, docs, CI).
 - **When in doubt** (PATCH or MINOR, bump or not), ask the user before committing.
 - Name the new version in the commit message body (e.g. `Version 0.4.0.`).
+- CI writes the version at the start of the release title (`0.4.0 (build 57, ...)`); the app's
+  update check reads it from there, so keep it in the title.
 
 ## Code style
 
 All text in the repository is English: code, comments, test descriptions, docs, CI output. No German.
+The only exception is German text the app shows to the user (so far `UpdateTexts`).
 
 `.editorconfig` follows Microsoft's published C# coding and naming conventions (same file as
 in PrayerTimeEngine), and `EnforceCodeStyleInBuild` turns every violation into a build
